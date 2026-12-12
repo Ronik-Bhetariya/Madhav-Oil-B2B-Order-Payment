@@ -6,8 +6,21 @@ const parseOrigins = (raw) => {
   if (!raw) return ['http://localhost:5173'];
   return raw
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
+};
+
+export const isCorsOriginAllowed = (origin, allowedOrigins = []) => {
+  if (!origin) return true;
+  const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+  return allowedOrigins.some((pattern) => {
+    if (pattern === '*' || pattern === normalizedOrigin) return true;
+    if (!pattern.includes('*')) return false;
+    const regexStr = `^${pattern
+      .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*/g, '.*')}$`;
+    return new RegExp(regexStr).test(normalizedOrigin);
+  });
 };
 
 export const DEV_FALLBACKS = {
@@ -118,6 +131,6 @@ export const env = {
     webhookVerifyToken: isProduction
       ? process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim() || ''
       : process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim() ||
-        DEV_FALLBACKS.whatsappWebhookVerifyTokens[0],
+      DEV_FALLBACKS.whatsappWebhookVerifyTokens[0],
   },
 };

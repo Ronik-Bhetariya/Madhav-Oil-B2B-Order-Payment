@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import { env } from './config/env.js';
+import { env, isCorsOriginAllowed } from './config/env.js';
 import { sanitizeRequestMiddleware } from './utils/sanitize.js';
 import { notFoundHandler, errorHandler } from './middleware/error.middleware.js';
 
@@ -27,8 +27,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (env.corsOrigins.includes(origin) || env.corsOrigins.includes('*')) {
+      if (isCorsOriginAllowed(origin, env.corsOrigins)) {
         return callback(null, true);
       }
       return callback(new Error(`CORS origin blocked: ${origin}`));

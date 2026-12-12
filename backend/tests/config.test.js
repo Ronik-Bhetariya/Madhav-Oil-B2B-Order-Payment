@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateProductionEnv } from '../config/env.js';
+import { validateProductionEnv, isCorsOriginAllowed } from '../config/env.js';
 
 const validProductionEnv = {
   NODE_ENV: 'production',
@@ -39,5 +39,17 @@ describe('production environment validation', () => {
       }),
       /must not be identical/
     );
+  });
+});
+
+describe('CORS origin matching', () => {
+  it('allows exact matches and wildcard Vercel preview origins', () => {
+    const allowed = [
+      'https://madhav-oil-b2b-order-payment-fronte.vercel.app',
+      'https://madhav-oil-b2b-order-payment-*.vercel.app',
+    ];
+    assert.equal(isCorsOriginAllowed('https://madhav-oil-b2b-order-payment-fronte.vercel.app', allowed), true);
+    assert.equal(isCorsOriginAllowed('https://madhav-oil-b2b-order-payment-frontend-judnk4cez.vercel.app', allowed), true);
+    assert.equal(isCorsOriginAllowed('https://evil-site.com', allowed), false);
   });
 });
